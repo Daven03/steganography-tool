@@ -12,6 +12,15 @@ def message_to_bits(message):
     """
     Convert a string message to a list of bits (0s and 1s)"""
     bits = []
-    for char in message:
-        bits.extend([int(bit) for bit in format(ord(char), '08b')])
+    for byte in message.encode('utf-8'):
+        bits.extend([int(bit) for bit in format(byte, '08b')])
     return bits
+
+def build_payload(message):
+    """
+    Build a payload from the message"""
+    byte_length = len(message.encode('utf-8'))
+    header_bits = [int(bit) for bit in format(byte_length, '032b')]
+    message_bits = message_to_bits(message)
+    payload = header_bits + message_bits
+    return payload
