@@ -24,3 +24,11 @@ def build_payload(message):
     message_bits = message_to_bits(message)
     payload = header_bits + message_bits
     return payload
+
+def embed(pixels, payload):
+    """
+    Embed the payload into the pixel data"""
+    for index, bit in enumerate(payload):
+        pixels[index] = pixels[index] & 0b11111110
+        pixels[index] = pixels[index] | bit
+    return pixels
