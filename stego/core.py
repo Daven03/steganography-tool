@@ -32,3 +32,12 @@ def embed(pixels, payload):
         pixels[index] = pixels[index] & 0b11111110
         pixels[index] = pixels[index] | bit
     return pixels
+
+def save_pixels(pixels, size, path):
+    """
+    Save the modified pixel data back to an image file"""
+    if not path.lower().endswith('.png'):
+        raise ValueError("Output path must have a .png extension to preserve data integrity.")
+    img = Image.frombytes('RGB', size, pixels)
+    img.save(path, format='PNG') 
+    
