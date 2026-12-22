@@ -40,4 +40,24 @@ def save_pixels(pixels, size, path):
         raise ValueError("Output path must have a .png extension to preserve data integrity.")
     img = Image.frombytes('RGB', size, pixels)
     img.save(path, format='PNG') 
-    
+
+def bits_to_bytes(bits):
+    """
+    Convert a list of bits back to bytes"""
+    byte_array = bytearray()
+    for i in range(0, len(bits), 8):
+        byte = bits[i:i+8]
+        byte_array.append(int(''.join(str(bit) for bit in byte), 2))
+    bytes_message = bytes(byte_array)
+    return bytes_message
+
+def extract(pixels):
+    """
+    Extract the payload from the pixel data"""
+    lsb_pixels = [pixel & 1 for pixel in pixels]
+    header_bits = lsb_pixels[:32]
+    byte_length = int(''.join(str(bit) for bit in header_bits), 2)
+    message_bits = lsb_pixels[32:32 + byte_length * 8]
+    message_bytes = bits_to_bytes(message_bits)
+    message = message_bytes.decode('utf-8')
+    return message
