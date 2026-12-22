@@ -57,7 +57,14 @@ def extract(pixels):
     lsb_pixels = [pixel & 1 for pixel in pixels]
     header_bits = lsb_pixels[:32]
     byte_length = int(''.join(str(bit) for bit in header_bits), 2)
+    if 32 + byte_length * 8 > len(lsb_pixels):
+        raise ValueError("The extracted message length exceeds the available pixel data. "
+                         "The image may not contain a valid hidden message.")
     message_bits = lsb_pixels[32:32 + byte_length * 8]
     message_bytes = bits_to_bytes(message_bits)
-    message = message_bytes.decode('utf-8')
+    try:
+        message = message_bytes.decode('utf-8')
+    except UnicodeDecodeError:
+        raise ValueError("The extracted message could not be decoded. It may be corrupted or not " 
+                         "a valid UTF-8 string.") from None   
     return message
