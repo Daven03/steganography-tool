@@ -68,3 +68,24 @@ def extract(pixels):
         raise ValueError("The extracted message could not be decoded. It may be corrupted or not " 
                          "a valid UTF-8 string.") from None   
     return message
+
+def hide(input_path, message, output_path):
+    """
+    Hide a message in an image and save the modified image"""
+    pixels, size = load_pixels(input_path)
+    capacity = (len(pixels) - 32) // 8
+    message_size = len(message.encode('utf-8'))
+    if message_size > capacity:
+        raise ValueError(f"Image holds {capacity} bytes, but your message is {message_size} bytes.")
+    payload = build_payload(message)
+    modified_pixels = embed(pixels, payload)
+    save_pixels(modified_pixels, size, output_path)
+    
+def reveal(path):
+    """
+    Reveal a hidden message in an image"""
+    pixels, _ = load_pixels(path)
+    return extract(pixels)
+    
+
+ 
